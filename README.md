@@ -25,15 +25,24 @@ npm run preview  # serve the production build
 
 ## Put the logo inside the globe
 
-Export the logo as a binary glTF file and save it as:
+Export the logo as glTF and save it as:
 
 ```
-public/models/logo.glb
+public/models/logo.glb    (preferred, Draco-compressed GLB works too)
+public/models/logo.gltf   (also tried, must sit next to its .bin/textures)
 ```
 
-On startup the app loads it, scales it to fit the globe and stands it on the
-snow bed. Without the file the globe stays empty (only snow), which is the
-default scaffold state.
+On startup the app loads the first file it finds, scales it to fit inside the
+glass sphere and stands it on the snow bed, lit by its own spotlight. Without
+a file the globe stays empty (only snow), which is the default scaffold state.
+
+Troubleshooting:
+
+- Check the browser console — the loader logs which URL it tried and why it failed.
+- With `npm run dev` the file is picked up on reload automatically. If you serve
+  a production build (`npm run build` / `npm run preview` / deployed `dist/`),
+  re-run `npm run build` after adding the logo, because `public/` is copied into
+  `dist/` at build time.
 
 ## Controls
 

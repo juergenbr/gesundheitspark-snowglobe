@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { GLOBE } from './globe.js';
 
 const COUNT = 2600;
-const GRAVITY = 2.4;
+const GRAVITY = 1.4;
+const TERMINAL = 0.38;
 const CONTAINER_R = GLOBE.radius * 0.96;
+const RELEASE_SPREAD = 2.2;
 
 export class SnowSystem {
   constructor() {
@@ -14,9 +16,10 @@ export class SnowSystem {
     this.phases = new Float32Array(COUNT);
     this.speeds = new Float32Array(COUNT);
     this.settled = new Uint8Array(COUNT);
+    this.delays = new Float32Array(COUNT).fill(-1);
 
     for (let i = 0; i < COUNT; i++) {
-      this.respawn(i, true);
+      this.spawnAtTop(i);
     }
 
     const geometry = new THREE.BufferGeometry();
@@ -62,50 +65,51 @@ export class SnowSystem {
     this.points.frustumCulled = false;
   }
 
-  respawn(i, anywhere = false) {
-    const r = Math.sqrt(Math.random()) * CONTAINER_R * 0.92;
+  spawnAtTop(i) {
+    const r = Math.sqrt(Math.random()) * CONTAINER_R * 0.7;
     const theta = Math.random() * Math.PI * 2;
     this.positions[i * 3] = r * Math.cos(theta);
-    this.positions[i * 3 + 1] = anywhere
-      ? GLOBE.centerY + (Math.random() - 0.5) * CONTAINER_R * 1.6
-      : GLOBE.centerY + CONTAINER_R * (0.55 + Math.random() * 0.4);
+    this.positions[i * 3 + 1] =
+      GLOBE.centerY + CONTAINER_R * (0.7 + Math.random() * 0.24);
     this.positions[i * 3 + 2] = r * Math.sin(theta);
-    this.velocities[i * 3] = 0;
-    this.velocities[i * 3 + 1] = anywhere ? -Math.random() * 0.2 : 0;
-    this.velocities[i * 3 + 2] = 0;
+    this.velocities[i * 3] = (Math.random() - 0.5) * 0.12;
+    this.velocities[i * 3 + 1] = -(0.02 + Math.random() * 0.1);
+    this.velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.12;
     this.scales[i] = 0.014 + Math.random() * 0.03;
     this.phases[i] = Math.random() * Math.PI * 2;
     this.speeds[i] = 0.6 + Math.random() * 0.7;
     this.settled[i] = 0;
+    this.delays[i] = -1;
   }
 
-  shake(strength = 1) {
+  shake() {
     for (let i = 0; i < this.count; i++) {
-      const x = this.positions[i * 3];
-      const z = this.positions[i * 3 + 2];
-      const d = Math.hypot(x, z) || 1;
-      const swirl = (0.9 + Math.random() * 0.9) * strength;
-      this.velocities[i * 3] = (Math.random() - 0.5) * 2.2 * strength - (z / d) * swirl;
-      this.velocities[i * 3 + 1] = (0.7 + Math.random() * 1.7) * strength;
-      this.velocities[i * 3 + 2] = (Math.random() - 0.5) * 2.2 * strength + (x / d) * swirl;
-      this.settled[i] = 0;
+      this.delays[i] = Math.random() * RELEASE_SPREAD;
+      if (!this.settled[i]) {
+        const i3 = i * 3;
+        this.velocities[i3] += (Math.random() - 0.5) * 0.3;
+        this.velocities[i3 + 1] += Math.random() * 0.25;
+        this.velocities[i3 + 2] += (Math.random() - 0.5) * 0.3;
+      }
     }
   }
 
   update(dt, time) {
     this.material.uniforms.uTime.value = time;
-    const { positions, velocities, speeds, settled } = this;
+    const { positions, velocities, speeds, settled, delays } = this;
     const bedY = GLOBE.bedY + 0.012;
 
     for (let i = 0; i < this.count; i++) {
       const i3 = i * 3;
 
+      if (delays[i] >= 0) {
+        delays[i] -= dt;
+        if (settled[i] && delays[i] <= 0) this.spawnAtTop(i);
+      }
+
       if (settled[i]) {
-        if (i % 23 === 0 && Math.random() < dt * 0.45) {
-          settled[i] = 0;
-          velocities[i3 + 1] = 0.25 + Math.random() * 0.35;
-          velocities[i3] = (Math.random() - 0.5) * 0.2;
-          velocities[i3 + 2] = (Math.random() - 0.5) * 0.2;
+        if (delays[i] < 0 && i % 23 === 0 && Math.random() < dt * 0.35) {
+          this.spawnAtTop(i);
         }
         continue;
       }
@@ -114,11 +118,11 @@ export class SnowSystem {
       let vy = velocities[i3 + 1];
       let vz = velocities[i3 + 2];
 
-      vy = Math.max(vy - GRAVITY * dt * speeds[i], -0.55 * speeds[i]);
+      vy = Math.max(vy - GRAVITY * dt * speeds[i], -TERMINAL * speeds[i]);
 
       const phase = this.phases[i];
-      const x = positions[i3] + (vx + Math.sin(time * 1.1 + phase) * 0.28) * dt;
-      const z = positions[i3 + 2] + (vz + Math.cos(time * 0.9 + phase) * 0.22) * dt;
+      const x = positions[i3] + (vx + Math.sin(time * 1.1 + phase) * 0.35) * dt;
+      const z = positions[i3 + 2] + (vz + Math.cos(time * 0.9 + phase) * 0.28) * dt;
       const y = positions[i3 + 1] + vy * dt;
 
       const dx = x;
