@@ -4,6 +4,9 @@ An interactive 3D snow globe for [gesundheitspark.at](https://www.gesundheitspar
 inspired by [novikov.works/snowglobe](https://novikov.works/snowglobe/). Built with
 [Three.js](https://threejs.org) and [Vite](https://vite.dev).
 
+See [AGENT.md](AGENT.md) for how to work on this repo with an AI agent, including
+how to switch the logo and how logo scaling/fitting inside the glass works.
+
 ![snow globe](https://img.shields.io/badge/three.js-r187-0f766e) ![vite](https://img.shields.io/badge/vite-7-14b8a6)
 
 ## Features
