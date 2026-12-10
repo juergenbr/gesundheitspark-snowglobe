@@ -88,7 +88,12 @@ scene.add(snow.points);
 
 loadLogo().then((logo) => {
   if (logo) scene.add(logo);
+  console.log(
+    `[snowglobe] v2 ready — ${logo ? 'logo rendered inside globe' : 'no logo found, globe is empty'}`,
+  );
 });
+
+window.snowglobe = { shake, snow };
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));

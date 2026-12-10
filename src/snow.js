@@ -44,7 +44,7 @@ export class SnowSystem {
         uniform float uScale;
         varying float vTwinkle;
         void main() {
-          vTwinkle = 0.7 + 0.3 * sin(uTime * 2.2 + aPhase * 11.0);
+          vTwinkle = 0.78 + 0.22 * sin(uTime * 2.2 + aPhase * 11.0);
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_PointSize = aScale * uScale / max(0.1, -mv.z);
           gl_Position = projectionMatrix * mv;
@@ -70,12 +70,12 @@ export class SnowSystem {
     const theta = Math.random() * Math.PI * 2;
     this.positions[i * 3] = r * Math.cos(theta);
     this.positions[i * 3 + 1] =
-      GLOBE.centerY + CONTAINER_R * (0.7 + Math.random() * 0.24);
+      GLOBE.centerY + CONTAINER_R * (0.62 + Math.random() * 0.3);
     this.positions[i * 3 + 2] = r * Math.sin(theta);
     this.velocities[i * 3] = (Math.random() - 0.5) * 0.12;
     this.velocities[i * 3 + 1] = -(0.02 + Math.random() * 0.1);
     this.velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.12;
-    this.scales[i] = 0.014 + Math.random() * 0.03;
+    this.scales[i] = 0.016 + Math.random() * 0.034;
     this.phases[i] = Math.random() * Math.PI * 2;
     this.speeds[i] = 0.6 + Math.random() * 0.7;
     this.settled[i] = 0;
@@ -108,7 +108,7 @@ export class SnowSystem {
       }
 
       if (settled[i]) {
-        if (delays[i] < 0 && i % 23 === 0 && Math.random() < dt * 0.35) {
+        if (delays[i] < 0 && i % 17 === 0 && Math.random() < dt * 0.8) {
           this.spawnAtTop(i);
         }
         continue;
