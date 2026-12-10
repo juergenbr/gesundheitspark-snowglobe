@@ -84,11 +84,15 @@ export function buildGlobe() {
   snowBed.receiveShadow = true;
   group.add(snowBed);
 
-  const innerGlow = new THREE.PointLight(0xffe9c4, 5, 7, 2);
+  const innerGlow = new THREE.PointLight(0xffe9c4, 4, 7, 2);
   innerGlow.position.set(0, GLOBE.centerY + 0.75, 0);
   group.add(innerGlow);
 
-  return { group, glass, base, snowBed, innerGlow };
+  const bedGlow = new THREE.PointLight(0xfff1d6, 0.8, 6, 2);
+  bedGlow.position.set(0, GLOBE.bedY + 0.6, 0);
+  group.add(bedGlow);
+
+  return { group, glass, base, snowBed, innerGlow, bedGlow };
 }
 
 export function buildNightDome() {

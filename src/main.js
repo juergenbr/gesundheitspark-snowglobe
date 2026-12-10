@@ -17,7 +17,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#05070f');
@@ -50,10 +50,11 @@ const stars = buildStars();
 scene.add(stars);
 scene.add(buildMoon());
 
-const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x0a1428, 0.5);
+const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x24344f, 0.6);
 scene.add(hemi);
+scene.add(new THREE.AmbientLight(0x8899bb, 0.15));
 
-const key = new THREE.DirectionalLight(0xfff1d6, 2.4);
+const key = new THREE.DirectionalLight(0xfff1d6, 2.0);
 key.position.set(3.5, 6, 2.5);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -80,13 +81,13 @@ shadowCatcher.position.y = 0.001;
 shadowCatcher.receiveShadow = true;
 scene.add(shadowCatcher);
 
-const { group: globeGroup, innerGlow } = buildGlobe();
+const { group: globeGroup, innerGlow, bedGlow } = buildGlobe();
 scene.add(globeGroup);
 
 const snow = new SnowSystem();
 scene.add(snow.points);
 
-const VERSION = 'v2.2';
+const VERSION = 'v2.3';
 const badge = document.getElementById('version-badge');
 badge.textContent = `${VERSION} · logo: loading…`;
 
@@ -98,15 +99,15 @@ loadLogo().then((logo) => {
   );
 });
 
-window.snowglobe = { shake, snow, VERSION, scene, camera, renderer, globeGroup };
+
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.45,
-  0.7,
-  0.82,
+  0.18,
+  0.5,
+  0.9,
 );
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -179,10 +180,13 @@ function animate() {
 
   snow.update(dt, t);
   stars.material.uniforms.uTime.value = t;
-  innerGlow.intensity = 5 + Math.sin(t * 1.6) * 0.8;
+  innerGlow.intensity = 3.5 + Math.sin(t * 1.6) * 0.5;
+  bedGlow.intensity = 0.8 + Math.sin(t * 1.3 + 2) * 0.15;
 
   controls.autoRotate = wobbleT < 0;
   controls.update();
   composer.render();
 }
 animate();
+
+window.snowglobe = { shake, snow, VERSION, scene, camera, renderer, globeGroup, composer, bloom };
