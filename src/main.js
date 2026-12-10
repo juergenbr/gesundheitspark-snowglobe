@@ -15,7 +15,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 
@@ -86,7 +86,7 @@ scene.add(globeGroup);
 const snow = new SnowSystem();
 scene.add(snow.points);
 
-const VERSION = 'v2.1';
+const VERSION = 'v2.2';
 const badge = document.getElementById('version-badge');
 badge.textContent = `${VERSION} · logo: loading…`;
 
@@ -98,7 +98,7 @@ loadLogo().then((logo) => {
   );
 });
 
-window.snowglobe = { shake, snow, VERSION };
+window.snowglobe = { shake, snow, VERSION, scene, camera, renderer, globeGroup };
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -155,12 +155,16 @@ function onResize() {
 window.addEventListener('resize', onResize);
 onResize();
 
-const clock = new THREE.Clock();
+let lastT = performance.now();
+let elapsed = 0;
 
 function animate() {
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.elapsedTime;
+  const now = performance.now();
+  const dt = Math.min((now - lastT) / 1000, 0.05);
+  lastT = now;
+  elapsed += dt;
+  const t = elapsed;
 
   if (wobbleT >= 0) {
     wobbleT += dt;

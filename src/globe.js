@@ -24,6 +24,7 @@ export function buildGlobe() {
       envMapIntensity: 1.25,
       attenuationColor: new THREE.Color('#e8f4ff'),
       attenuationDistance: 3.5,
+      depthWrite: false,
     }),
   );
   glass.position.y = GLOBE.centerY;
