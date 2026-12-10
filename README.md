@@ -18,10 +18,15 @@ inspired by [novikov.works/snowglobe](https://novikov.works/snowglobe/). Built w
 
 ```bash
 npm install
-npm run dev      # local dev server
-npm run build    # production build in dist/
-npm run preview  # serve the production build
+npm run dev      # local dev server (no build needed, picks up public/ live)
+npm run preview  # builds dist/ first, then serves it at http://localhost:4173
 ```
+
+Note: `vite preview` only serves `dist/`. Run `npm run build` first (or just use
+`npm run preview`, which builds automatically) — previewing without a build
+answers every URL with 404. Check the version badge in the bottom-right corner
+and the `[snowglobe] …` line in the browser console to confirm which build is
+live.
 
 ## Put the logo inside the globe
 

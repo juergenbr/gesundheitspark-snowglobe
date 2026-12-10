@@ -86,14 +86,19 @@ scene.add(globeGroup);
 const snow = new SnowSystem();
 scene.add(snow.points);
 
+const VERSION = 'v2.1';
+const badge = document.getElementById('version-badge');
+badge.textContent = `${VERSION} · logo: loading…`;
+
 loadLogo().then((logo) => {
   if (logo) scene.add(logo);
+  badge.textContent = `${VERSION} · logo: ${logo ? 'loaded' : 'none (empty globe)'}`;
   console.log(
-    `[snowglobe] v2 ready — ${logo ? 'logo rendered inside globe' : 'no logo found, globe is empty'}`,
+    `[snowglobe] ${VERSION} ready — ${logo ? 'logo rendered inside globe' : 'no logo found, globe is empty'}`,
   );
 });
 
-window.snowglobe = { shake, snow };
+window.snowglobe = { shake, snow, VERSION };
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
