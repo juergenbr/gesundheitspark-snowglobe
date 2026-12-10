@@ -1,0 +1,174 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLOBE, buildGlobe, buildNightDome, buildStars, buildMoon } from './globe.js';
+import { SnowSystem } from './snow.js';
+import { loadLogo } from './logo.js';
+import './style.css';
+
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#05070f');
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(
+  38,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  100,
+);
+camera.position.set(0.4, 2.1, 4.8);
+
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 1.35, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 2.8;
+controls.maxDistance = 9;
+controls.maxPolarAngle = 1.45;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.35;
+
+scene.add(buildNightDome());
+const stars = buildStars();
+scene.add(stars);
+scene.add(buildMoon());
+
+const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x0a1428, 0.5);
+scene.add(hemi);
+
+const key = new THREE.DirectionalLight(0xfff1d6, 2.4);
+key.position.set(3.5, 6, 2.5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -4;
+key.shadow.camera.right = 4;
+key.shadow.camera.top = 4;
+key.shadow.camera.bottom = -4;
+key.shadow.camera.near = 1;
+key.shadow.camera.far = 16;
+key.shadow.bias = -0.0004;
+scene.add(key);
+
+const rim = new THREE.SpotLight(0x88bbff, 6, 20, Math.PI / 5, 0.5, 1.6);
+rim.position.set(-5, 4, -4);
+rim.target.position.set(0, 1.4, 0);
+scene.add(rim, rim.target);
+
+const shadowCatcher = new THREE.Mesh(
+  new THREE.CircleGeometry(7, 48),
+  new THREE.ShadowMaterial({ opacity: 0.4 }),
+);
+shadowCatcher.rotation.x = -Math.PI / 2;
+shadowCatcher.position.y = 0.001;
+shadowCatcher.receiveShadow = true;
+scene.add(shadowCatcher);
+
+const { group: globeGroup, innerGlow } = buildGlobe();
+scene.add(globeGroup);
+
+const snow = new SnowSystem();
+scene.add(snow.points);
+
+loadLogo().then((logo) => {
+  if (logo) scene.add(logo);
+});
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.45,
+  0.7,
+  0.82,
+);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+let wobbleT = -1;
+
+function shake() {
+  snow.shake(1);
+  wobbleT = 0;
+
+  const btn = document.getElementById('shake-btn');
+  btn.classList.remove('shaking');
+  void btn.offsetWidth;
+  btn.classList.add('shaking');
+}
+
+document.getElementById('shake-btn').addEventListener('click', shake);
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 's' || event.key === 'S') shake();
+});
+
+let downX = 0;
+let downY = 0;
+let downTime = 0;
+canvas.addEventListener('pointerdown', (event) => {
+  downX = event.clientX;
+  downY = event.clientY;
+  downTime = performance.now();
+});
+canvas.addEventListener('pointerup', (event) => {
+  const moved = Math.hypot(event.clientX - downX, event.clientY - downY);
+  if (moved < 7 && performance.now() - downTime < 450) shake();
+});
+
+function onResize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  bloom.setSize(w, h);
+  snow.setViewport(h * renderer.getPixelRatio(), camera.fov);
+}
+window.addEventListener('resize', onResize);
+onResize();
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  if (wobbleT >= 0) {
+    wobbleT += dt;
+    const k = Math.exp(-2.8 * wobbleT);
+    globeGroup.rotation.z = 0.1 * k * Math.sin(wobbleT * 26);
+    globeGroup.rotation.x = 0.05 * k * Math.sin(wobbleT * 31 + 1);
+    if (k < 0.012) {
+      wobbleT = -1;
+      globeGroup.rotation.set(0, 0, 0);
+    }
+  }
+
+  snow.update(dt, t);
+  stars.material.uniforms.uTime.value = t;
+  innerGlow.intensity = 5 + Math.sin(t * 1.6) * 0.8;
+
+  controls.autoRotate = wobbleT < 0;
+  controls.update();
+  composer.render();
+}
+animate();
