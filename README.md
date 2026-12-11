@@ -59,3 +59,4 @@ Troubleshooting:
 | `S` / button / click globe | shake the globe |
 | drag             | orbit camera        |
 | scroll / pinch   | zoom                |
+| hold `‹` / `›` side buttons | slowly rotate the globe left/right |

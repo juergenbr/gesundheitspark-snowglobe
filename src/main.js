@@ -87,7 +87,7 @@ scene.add(globeGroup);
 const snow = new SnowSystem();
 scene.add(snow.points);
 
-const VERSION = 'v2.6';
+const VERSION = 'v2.7';
 const badge = document.getElementById('version-badge');
 badge.textContent = `${VERSION} · logo: loading…`;
 
@@ -129,6 +129,23 @@ document.getElementById('shake-btn').addEventListener('click', shake);
 window.addEventListener('keydown', (event) => {
   if (event.key === 's' || event.key === 'S') shake();
 });
+
+const rotateState = { dir: 0 };
+function bindRotateButton(id, dir) {
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    rotateState.dir = dir;
+  });
+  const stop = () => {
+    if (rotateState.dir === dir) rotateState.dir = 0;
+  };
+  el.addEventListener('pointerup', stop);
+  el.addEventListener('pointerleave', stop);
+  el.addEventListener('pointercancel', stop);
+}
+bindRotateButton('rotate-left', -1);
+bindRotateButton('rotate-right', 1);
 
 let downX = 0;
 let downY = 0;
@@ -183,7 +200,13 @@ function animate() {
   innerGlow.intensity = 3.5 + Math.sin(t * 1.6) * 0.5;
   bedGlow.intensity = 0.8 + Math.sin(t * 1.3 + 2) * 0.15;
 
-  controls.autoRotate = wobbleT < 0;
+  if (rotateState.dir !== 0) {
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 2.5 * rotateState.dir;
+  } else {
+    controls.autoRotate = wobbleT < 0;
+    controls.autoRotateSpeed = 0.35;
+  }
   controls.update();
   composer.render();
 }
