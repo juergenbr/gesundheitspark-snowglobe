@@ -2,7 +2,10 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#05070f" />
     <title>Gesundheitspark · Schneekugel</title>
     <link
@@ -32,7 +35,10 @@
         </svg>
         <span>Schütteln</span>
       </button>
-      <p class="hint">Kugel anklicken oder Taste <kbd>S</kbd> &middot; Ziehen mit der Maus dreht die Kugel</p>
+      <p class="hint">
+        <span class="desktop-only">Kugel anklicken oder Taste <kbd>S</kbd> &middot; Ziehen mit der Maus dreht die Kugel</span>
+        <span class="mobile-only">Antippen sch&uuml;ttelt die Kugel &middot; Wischen dreht sie</span>
+      </p>
     </div>
 
     <script type="module" src="/src/main.js"></script>

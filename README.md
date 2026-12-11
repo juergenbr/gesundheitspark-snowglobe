@@ -60,3 +60,8 @@ Troubleshooting:
 | drag             | orbit camera        |
 | scroll / pinch   | zoom                |
 | hold `‹` / `›` side buttons | slowly rotate the globe left/right |
+| touch: tap globe / `S` | shake; drag to rotate; pinch to zoom |
+
+Mobile: text and buttons shrink and center on narrow screens (`max-width: 640px`),
+the hint switches to touch wording on coarse-pointer devices, and the viewport is
+locked to app-like single-scale.
