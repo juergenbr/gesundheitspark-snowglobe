@@ -87,7 +87,7 @@ scene.add(globeGroup);
 const snow = new SnowSystem();
 scene.add(snow.points);
 
-const VERSION = 'v2.3';
+const VERSION = 'v2.4';
 const badge = document.getElementById('version-badge');
 badge.textContent = `${VERSION} · logo: loading…`;
 

@@ -17,7 +17,7 @@ npm run preview   # runs the build first, then serves dist/ on :4173 (never 404s
 
 | File | Responsibility |
 | --- | --- |
-| `index.html` | canvas, overlay UI (title, shake button, version badge) |
+| `index.html` | canvas, shake button + hint, version badge |
 | `src/main.js` | renderer, camera + OrbitControls, lights, composer (bloom), shake wiring, animation loop, version badge + `window.snowglobe` debug handle |
 | `src/globe.js` | `GLOBE` constants, glass sphere, base, snow bed, night dome, stars, moon, inner lights |
 | `src/snow.js` | `SnowSystem`: 2,600 GPU point flakes, CPU physics (fall, sway, settle, container clamp), shake = staggered release from the top |
@@ -34,7 +34,8 @@ Key geometry (`src/globe.js`): glass sphere `radius = 1.5`, `centerY = 1.55`; sn
 - **Glass must have `depthWrite: false`** (`globe.js`). With depth writing on, the transmissive sphere occludes everything inside it — logo and snow render but are invisible. Verified in headless Chromium.
 - **Logo GLB materials with high `emissiveFactor` wash out to a pastel smudge.** `logo.js` clamps `emissiveIntensity` to `0.22` on load. Keep that clamp.
 - Shake behavior is "snowfall from the top": `SnowSystem.shake()` assigns each flake a random release delay (0–2.2 s) and `update()` respawns due flakes near the sphere top with slow terminal velocity (`TERMINAL = 0.38`). Don't revert to an explosive impulse — that looked broken.
-- The on-page version badge (bottom-right, e.g. `v2.3 · logo: loaded`) and the `[snowglobe] …` console lines exist so you can confirm which bundle is live. Bump `VERSION` in `main.js` when behavior changes.
+- The on-page version badge (bottom-right, e.g. `v2.4 · logo: loaded`) and the `[snowglobe] …` console lines exist so you can confirm which bundle is live. Bump `VERSION` in `main.js` when behavior changes.
+- UI accent color for the shake button is the logo purple `#915297` (see `:root` in `src/style.css`). There is no title header overlay anymore — keep it that way unless asked.
 - `base: './'` in `vite.config.js` is intentional — it makes the build work under the GitHub Pages subpath (`/gesundheitspark-snowglobe/`). Don't change it to `/`.
 - UI copy is German (Austrian audience). Keep it.
 
