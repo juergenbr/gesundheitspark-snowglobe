@@ -87,7 +87,7 @@ scene.add(globeGroup);
 const snow = new SnowSystem();
 scene.add(snow.points);
 
-const VERSION = 'v2.8';
+const VERSION = 'v2.9';
 const badge = document.getElementById('version-badge');
 badge.textContent = `${VERSION} · logo: loading…`;
 
@@ -146,6 +146,61 @@ function bindRotateButton(id, dir) {
 }
 bindRotateButton('rotate-left', -1);
 bindRotateButton('rotate-right', 1);
+
+const sensorBtn = document.getElementById('sensor-btn');
+const isTouch =
+  window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const SHAKE_THRESHOLD = 22;
+const SHAKE_COOLDOWN_MS = 1500;
+let lastMotionShake = 0;
+
+function onDeviceMotion(event) {
+  const a = event.accelerationIncludingGravity ?? event.acceleration;
+  if (!a || a.x == null || a.y == null || a.z == null) return;
+  const mag = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+  const now = performance.now();
+  if (mag > SHAKE_THRESHOLD && now - lastMotionShake > SHAKE_COOLDOWN_MS) {
+    lastMotionShake = now;
+    shake();
+  }
+}
+
+async function enableMotionSensor() {
+  if (!('DeviceMotionEvent' in window)) {
+    sensorBtn.textContent = 'Sensor nicht verfügbar';
+    return;
+  }
+  if (typeof DeviceMotionEvent.requestPermission === 'function') {
+    try {
+      const res = await DeviceMotionEvent.requestPermission();
+      if (res !== 'granted') {
+        sensorBtn.textContent = 'Sensor verweigert';
+        return;
+      }
+    } catch {
+      sensorBtn.textContent = 'Sensor verweigert';
+      return;
+    }
+  }
+  window.addEventListener('devicemotion', onDeviceMotion);
+  sensorBtn.textContent = '📱 Schütteln aktiv';
+  console.info('[snowglobe] device motion shake enabled');
+}
+
+if (isTouch) {
+  sensorBtn.hidden = false;
+  sensorBtn.addEventListener('click', enableMotionSensor);
+  if (
+    'DeviceMotionEvent' in window &&
+    typeof DeviceMotionEvent.requestPermission !== 'function'
+  ) {
+    const autoEnable = () => {
+      enableMotionSensor();
+      window.removeEventListener('pointerdown', autoEnable);
+    };
+    window.addEventListener('pointerdown', autoEnable);
+  }
+}
 
 let downX = 0;
 let downY = 0;

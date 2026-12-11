@@ -64,4 +64,7 @@ Troubleshooting:
 
 Mobile: text and buttons shrink and center on narrow screens (`max-width: 640px`),
 the hint switches to touch wording on coarse-pointer devices, and the viewport is
-locked to app-like single-scale.
+locked to app-like single-scale. On touch devices a small **sensor button** appears
+(bottom-left): on Android it enables automatically on first tap, on iOS it requests
+`DeviceMotionEvent` permission — once active, physically shaking the phone triggers
+the snowfall animation (threshold + 1.5 s cooldown). Requires HTTPS (Pages is fine).

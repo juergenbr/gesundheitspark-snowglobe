@@ -212,6 +212,30 @@ body {
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
+.sensor-btn {
+  position: fixed;
+  left: clamp(0.5rem, 2vw, 1.5rem);
+  bottom: clamp(1.1rem, 4vh, 2rem);
+  z-index: 2;
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: #fbf3fc;
+  background: linear-gradient(160deg, rgba(169, 106, 176, 0.4), rgba(110, 58, 117, 0.65));
+  border: 1px solid rgba(217, 179, 224, 0.5);
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(145, 82, 151, 0.4);
+}
+
+.sensor-btn:focus-visible {
+  outline: 2px solid #d9b3e0;
+  outline-offset: 3px;
+}
+
 @media (max-width: 640px) {
   .overlay-bottom {
     bottom: 1.1rem;
@@ -244,5 +268,10 @@ body {
 
   #version-badge {
     font-size: 0.56rem;
+  }
+
+  .sensor-btn {
+    font-size: 0.66rem;
+    padding: 0.42rem 0.75rem;
   }
 }
