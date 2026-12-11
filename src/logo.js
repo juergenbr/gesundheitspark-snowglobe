@@ -76,6 +76,11 @@ export async function loadLogo() {
         if (child.material.emissiveIntensity !== undefined) {
           child.material.emissiveIntensity = 0.22;
         }
+        child.material.transparent = false;
+        child.material.alphaTest = 0.5;
+        child.material.depthWrite = true;
+        child.material.side = THREE.DoubleSide;
+        child.material.needsUpdate = true;
       }
     }
   });

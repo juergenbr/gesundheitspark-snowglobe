@@ -33,6 +33,7 @@ Key geometry (`src/globe.js`): glass sphere `radius = 1.5`, `centerY = 1.55`; sn
 
 - **Glass must have `depthWrite: false`** (`globe.js`). With depth writing on, the transmissive sphere occludes everything inside it — logo and snow render but are invisible. Verified in headless Chromium.
 - **Logo GLB materials with high `emissiveFactor` wash out to a pastel smudge.** `logo.js` clamps `emissiveIntensity` to `0.22` on load. Keep that clamp.
+- **Logo materials must render as alpha-tested cutouts, not alpha-blended transparency.** The GLB uses `alphaMode: BLEND`; blended overlapping meshes show a seam and swap render order when the globe rotates. `logo.js` therefore forces `transparent=false, alphaTest=0.5, depthWrite=true, side=DoubleSide` on every logo material. Keep that — it makes the logo depth-consistent from every angle and lets the snow depth-test correctly against it.
 - Shake behavior is "snowfall from the top": `SnowSystem.shake()` assigns each flake a random release delay (0–2.2 s) and `update()` respawns due flakes near the sphere top with slow terminal velocity (`TERMINAL = 0.38`). Don't revert to an explosive impulse — that looked broken.
 - The on-page version badge (bottom-right, e.g. `v2.4 · logo: loaded`) and the `[snowglobe] …` console lines exist so you can confirm which bundle is live. Bump `VERSION` in `main.js` when behavior changes.
 - UI accent color for the shake button is the logo purple `#915297` (see `:root` in `src/style.css`). There is no title header overlay anymore — keep it that way unless asked.

@@ -87,7 +87,7 @@ scene.add(globeGroup);
 const snow = new SnowSystem();
 scene.add(snow.points);
 
-const VERSION = 'v2.4';
+const VERSION = 'v2.5';
 const badge = document.getElementById('version-badge');
 badge.textContent = `${VERSION} · logo: loading…`;
 
@@ -189,4 +189,4 @@ function animate() {
 }
 animate();
 
-window.snowglobe = { shake, snow, VERSION, scene, camera, renderer, globeGroup, composer, bloom };
+window.snowglobe = { shake, snow, VERSION, scene, camera, renderer, globeGroup, composer, bloom, controls };
