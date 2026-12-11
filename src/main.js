@@ -40,7 +40,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.enablePan = false;
 controls.minDistance = 2.8;
-controls.maxDistance = 9;
+controls.maxDistance = 12;
 controls.maxPolarAngle = 1.45;
 controls.autoRotate = true;
 controls.autoRotateSpeed = 0.35;
@@ -87,7 +87,7 @@ scene.add(globeGroup);
 const snow = new SnowSystem();
 scene.add(snow.points);
 
-const VERSION = 'v2.9';
+const VERSION = 'v3.0';
 const badge = document.getElementById('version-badge');
 badge.textContent = `${VERSION} · logo: loading…`;
 
@@ -215,11 +215,29 @@ canvas.addEventListener('pointerup', (event) => {
   if (moved < 7 && performance.now() - downTime < 450) shake();
 });
 
-function onResize() {
+const GLOBE_BOUND_R = 1.8;
+
+function fitCamera() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   camera.aspect = w / h;
+  camera.fov = camera.aspect >= 1 ? 38 : Math.min(62, 38 + (1 - camera.aspect) * 28);
+  const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
+  const halfH = Math.atan(Math.tan(halfV) * camera.aspect);
+  const dist = THREE.MathUtils.clamp(
+    (GLOBE_BOUND_R / Math.sin(Math.min(halfV, halfH))) * 1.06,
+    4.6,
+    11,
+  );
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(controls.target).add(dir.multiplyScalar(dist));
   camera.updateProjectionMatrix();
+}
+
+function onResize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  fitCamera();
   renderer.setSize(w, h);
   composer.setSize(w, h);
   bloom.setSize(w, h);
